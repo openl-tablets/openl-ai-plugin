@@ -30,7 +30,8 @@ Context
 ⬜ 1. <research or diagnosis, if needed>
 ⬜ 2. <dependency impact check>
 ⬜ 3. <check for an existing branch, else create (remote) / none (local)>
-⬜ 4. <start the change log — only when a change log trigger holds; else "Change log: not used — <reason>">
+⬜ 4. <start the change log (change-log-and-reapply): openl-change-log/<slug>/ with the schema copy and the structure/data change sets — whenever the plan writes; else "Change log: not used — <no workbook writes | user declined>">
+⬜ 4a. <load feedback — in every plan when the skill is installed; leave it out only when the user refused feedback reports>
 
 <Domain> change plan  (from <catalog skill>) — each item, or declared save group, saved after it is verified
 ⬜ 5. <domain item>
@@ -41,7 +42,7 @@ External gates
 ⏸ 8. <gate — named approver>
 
 Test (after all changes)
-⬜ 9. <add test rows for the confirmed cases: C1..Cn>
+⬜ 9. <load testing, then add test rows for the confirmed cases: C1..Cn>
 ⬜ 10. <run the full suite once on the last saved revision, after the last save; per-row detail for new/failing tables>
 
 Finish (only when the task delivers to a base branch)
@@ -101,16 +102,15 @@ Changes:
 Tests: <X/Y passed> on <project>, revision <rev>, final run after the last save, read from per-row detail.
 Verification case: <input> → expected <…> → actual <…> — <match | mismatch>.
 State: <branch and revision | local project saved at revision>, nothing unsaved.
-Change log: <path | not used>.
+Change log: <path — the LOG_STATUS line changeset.py printed | not used — <reason>>.
 Changes outside the requirements: <none | what — why>.
 Deviations from the plan: <none | what and why>.
 Problems: <none | problem — effect — decision needed, one per line>.
 Assumptions: <none | assumption, one per line>.
 Questions for the BA: <none | question, one per line>.
-Feedback: <none | category — what happened, one per line>.
 
 <plan has the Finish item:> Ready to merge this to <base branch>?
-<feedback items:> Send the feedback to the OpenL team?
+<events logged by feedback:> <its one-line feedback offer>
 ```
 
 Every requirement gets a row, also those not done or checked only. A
@@ -129,11 +129,10 @@ Requirements: <R1 proven (C1, C2), R2 proven, … | Rn not proven — why>
 Changes outside the ticket: <none | what>
 Assumptions: <none | assumption>
 Questions for the BA: <none | question>
-Feedback for the OpenL team: <none | one line per item>
 Full technical detail: plan.md and the technical summary (reply "technical view").
 
 <plan has the Finish item:> Ready to publish this change to <base branch>?
-<feedback items:> Send the feedback to the OpenL team?
+<events logged by feedback:> <its one-line feedback offer>
 ```
 
 ---
@@ -146,7 +145,7 @@ Full technical detail: plan.md and the technical summary (reply "technical view"
 AC with one concrete case. Repository type: remote → remote mode.
 `Sample Rules` depends on `Common Library`; the installed domain catalog
 declares both as required. Another open branch also edits the tier tables,
-so a sync conflict is likely: a change log trigger holds.
+so a sync conflict is likely, and the change log makes reapplying possible.
 
 ```text
 Plan — PROJ-1234 Pro tier
@@ -206,13 +205,12 @@ Changes:
 Tests: 48/48 passed on Sample Rules, revision 7f3e2a1, final run after the last save, read from per-row detail.
 Verification case: tier Pro, region CA → expected limitAmount 500 → actual 500 — match.
 State: branch PROJ-1234-pro-tier, revision 7f3e2a1, nothing unsaved.
-Change log: openl-change-log/proj-1234-pro-tier/.
+Change log: openl-change-log/proj-1234-pro-tier/ — LOG_STATUS: COMPLETE (5 add, 1 edit, 0 remove; schema PASS, semantic PASS).
 Changes outside the requirements: none.
 Deviations from the plan: none.
 Problems: none.
 Assumptions: none.
 Questions for the BA: none.
-Feedback: none.
 
 Ready to merge this to development?
 ```
@@ -283,12 +281,11 @@ Mode: remote   Projects: Sample Rules, Common Library (read-only)   Branch: fix-
 Ready: both projects opened on their latest revisions
 
 ⬜ 1. Check for an existing branch for this fix, else create it (branching)
-⬜ 2. Move the Pro column before its wildcard column; save
-⬜ 3. (after the fix) Regression test row for request #4471 inputs, expecting 500
-⬜ 4. Run the full suite once on the saved revision
-⬜ 5. Check dependents' suites, then ask to merge the fix branch → development (branching)
-
-Change log: not used — single-item fix, no refresh or parallel edit expected
+⬜ 2. Start the change log (change-log-and-reapply)
+⬜ 3. Move the Pro column before its wildcard column; save
+⬜ 4. (after the fix) Regression test row for request #4471 inputs, expecting 500
+⬜ 5. Run the full suite once on the saved revision
+⬜ 6. Check dependents' suites, then ask to merge the fix branch → development (branching)
 
 ⛔ AWAITING APPROVAL — execution has NOT started.
 Reply "proceed" to execute, or tell me what to adjust.

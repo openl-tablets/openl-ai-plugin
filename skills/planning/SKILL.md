@@ -10,7 +10,7 @@ description: >
   wrong".
 metadata:
   status: "implemented"
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # OpenL Change Planning
@@ -114,10 +114,11 @@ upstream. If its handoff exists, plan from it; do not re-estimate.
    [references/audience.md](references/audience.md) to choose the view and
    [references/reference.md](references/reference.md) for the plan template.
    In order: the requirements, context items (research, impact check, branch
-   in remote mode, change log start only when a [trigger](#change-log)
-   holds), the domain items, external gates, then the **test items last**
-   (new test rows for the confirmed cases, one full test run) and the
-   optional Finish item. Use a ⬜ checklist of concrete, verifiable items.
+   in remote mode, change log start when the plan writes to a workbook
+   ([Change log](#change-log)), and, in every plan when it is installed,
+   loading `feedback`), the domain items, external gates, then the **test items last**
+   (load `testing`, new test rows for the confirmed cases, one
+   full test run) and the optional Finish item. Use a ⬜ checklist of concrete, verifiable items.
    Save the approved plan as `plan.md` for every task — in the change log
    folder when there is one, otherwise in `openl-change-log/<slug>/` of the
    user's working folder, under the location rules of
@@ -157,14 +158,17 @@ upstream. If its handoff exists, plan from it; do not re-estimate.
     Close with the summary template: the requirements table (requirement →
     module / sheet / table / row key → tests, passed/total), then the items,
     the final run, state, changes outside the requirements, problems,
-    assumptions, questions for the BA, and feedback items.
+    assumptions, and questions for the BA.
 11. **Finish — offer the merge** (only when the plan has the Finish item and
     every condition in [references/execution.md](references/execution.md) →
     Finish holds). Never merge on your own initiative; on "yes", hand off to
     `branching`.
-12. **Offer the feedback** (only when there are feedback items) and send it
-    only after the user's "yes" ([references/execution.md](references/execution.md)
-    → Feedback).
+12. **Feedback offer.** When the `feedback` skill is installed (the
+    plan loads it), end with its one-line offer (only when it logged
+    something) and follow that skill
+    ([references/execution.md](references/execution.md) → Feedback). This
+    offer is the feedback report, not a note to the agent's memory; the
+    user's answer to it ("yes", "save it") is about that report.
 
 ## Conventions and patterns
 
@@ -190,20 +194,21 @@ upstream. If its handoff exists, plan from it; do not re-estimate.
 
 ### Change log
 
-Start the change log, and load `change-log-and-reapply`, only when one of
-these holds:
+Start the change log, and load `change-log-and-reapply`, for
+every plan that writes to a workbook. A merge conflict, a local workbook
+refreshed from the repository, or a backport can replace the working state
+of any task, and only the log makes reapplying it possible. The plan names
+it as a context item before the first write: the folder
+`openl-change-log/<slug>/`, the schema copy, and the structure and data
+files the writes go to. `plan.md` is not the change log: it records what
+was planned, the JSON change sets record what was applied, and only they can
+be reapplied.
 
-- the user asks for it;
-- the task is a Reapplication, a backport, or carries a change to another
-  branch;
-- the working state is expected to be replaced before the merge: a local
-  workbook that will be refreshed from the repository, or another open
-  branch or user known to edit the same workbooks.
-
-A durable location alone is not a trigger, and a domain catalog does not
-turn the log on by default. Otherwise `plan.md` with the saved revision of
-each item is the record: state `Change log: not used — <reason>` in the
-plan.
+Leave it out only when the plan writes nothing (research, diagnosis, a
+question) or the user declines it. Then `plan.md` with the saved revision of
+each item is the record: state `Change log: not used — <no workbook writes |
+user declined: a conflict or refresh means redoing the changes by hand>` in
+the plan.
 
 ### Audience
 
@@ -266,8 +271,8 @@ Need from you: <one concrete choice — e.g. fix and retry, skip, or abort>
   change no requirement asks for without reporting it.
 - ❌ Reporting a test run made before the last save, or ending a turn with
   unsaved work or background work still running.
-- ❌ Loading `change-log-and-reapply` when no [change log trigger](#change-log)
-  holds.
+- ❌ Writing to a workbook without the [change log](#change-log) when the
+  user has not declined it, or calling `plan.md` the change log.
 
 ## References
 
@@ -276,7 +281,7 @@ Need from you: <one concrete choice — e.g. fix and retry, skip, or abort>
   assumptions, the recommended option, scope.
 - [references/execution.md](references/execution.md) — read at step 9:
   executing items, save groups, the final test run, the closing summary, the
-  merge offer, feedback.
+  merge offer, feedback events.
 - [references/reference.md](references/reference.md) — read at steps 6 and
   10: plan and summary templates, the approval block, worked examples.
 - [references/audience.md](references/audience.md) — read before the first

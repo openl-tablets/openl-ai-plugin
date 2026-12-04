@@ -214,3 +214,4 @@ Suggested ticket after a confirmed fix (Phase 4):
 
 - [references/trace-tools.md](references/trace-tools.md) — Path A (tree trace) and Path B (interactive debugger) step by step, trace export rules.
 - [references/root-cause-catalog.md](references/root-cause-catalog.md) — analysis per issue type, including input-integrity smells and the arithmetic-identity check for upstream mapping defects.
+- Session feedback: when the `feedback` skill is installed, log each of its events once (undo or correction, an item clarified again, a rejected plan, a readback that differs, a repeated tool error, "done" without verification) with source `skill:trace-investigation@<metadata.version>`, then keep working. As the entry point, end with that skill's one-line offer; under `planning`, planning makes it. Without that skill, log and offer nothing.

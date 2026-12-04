@@ -8,9 +8,10 @@ description: >
   change log, or for "keep a log of the changes", "reapply the changes", "redo
   the feature after the conflict", "replay the change set", "carry this change
   to another branch".
+compatibility: "Requires python3 (standard library only) for scripts/changeset.py"
 metadata:
   status: "implemented"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # OpenL Change Log and Reapply
@@ -66,38 +67,41 @@ row positions, never over a conflicting change.
 
 ## Mode: log
 
-1. **Start before the first write.** Create the log folder
-   (`openl-change-log/<ticket-or-slug>/`) in the user's working folder
-   ([location rules](references/log-contract.md)), save the approved plan as
-   `plan.md`, and copy [assets/openl-change-set.schema.json](assets/openl-change-set.schema.json)
-   beside it.
-2. **After every verified write**, append the operation — purpose, order,
-   dependencies, before/after state, evidence — to the structure or data
-   file at once (`execution.status: in-progress`), so an interrupted session
-   loses nothing. Evidence rules:
-   [references/log-contract.md](references/log-contract.md).
-3. **Structure first.** Log and verify column changes before taking row
-   `before` evidence.
+1. **Start before the first write.** Run `scripts/changeset.py init` in the
+   user's working folder ([location rules](references/log-contract.md)): it
+   creates `openl-change-log/<ticket-or-slug>/` with the schema copy. Save
+   the approved plan there as `plan.md`.
+2. **After every verified write**, log the operation with
+   `scripts/changeset.py add` — purpose, dependencies, complete before/after
+   state, evidence — at once, so an interrupted session loses nothing. The
+   script writes the phase files and refuses an operation that breaks the
+   schema or the contract, saying what to fix. Operation shapes and evidence
+   rules: [references/log-contract.md](references/log-contract.md).
+3. **Structure first.** Log and verify table and column changes — a new or
+   copied table, changed table properties — before taking row `before`
+   evidence. Messages go with the data.
 4. **Mark progress in `plan.md`** as items are verified, so the plan remains
    the log of everything planned and the JSON remains the log of everything
    applied.
-5. **At the end of the task**, reduce repeated mutations
+5. **At the end of the task**, run `scripts/changeset.py finish` with the
+   saved revision and the final test counts: it reduces repeated mutations
    ([references/row-chain-normalization.md](references/row-chain-normalization.md)),
-   partition the phases ([references/phase-contract.md](references/phase-contract.md)),
-   validate, rewrite, re-read, and validate again. Set `execution.status:
-   complete`, `saveRevision`, and final test counts.
-6. **Report** with the `LOG_STATUS` block from the log contract.
+   checks every file and marks it `complete` only when the check passes.
+6. **Report** with the `LOG_STATUS` block the script prints.
 
 ## Mode: reapply
 
-1. **Validate** the files and **confirm the project** — Phase 1 of
+1. **Validate** the files (`scripts/changeset.py check` and `status`) and
+   **confirm the project** — Phase 1 of
    [references/reapply-contract.md](references/reapply-contract.md).
 2. **Read the latest state** and **preflight the whole log** without writing.
    Classify each operation as missing or conflicting.
 3. **Any conflict → stop.** Report every conflict with expected and observed
    state. This includes a similar change already present in the target.
-4. **Clean preflight → reapplication plan** in dependency order, presented
-   through `planning` with its approval block. Stop.
+4. **Clean preflight → reapplication plan** in dependency order. Load
+   `planning` and present the plan with its template and
+   approval block (its context items, the feedback item included, apply
+   here too). Stop.
 5. **After approval**, apply structure then data, one verified write at a
    time, saving after each verified write as `branching` requires; compile;
    run the full suite on the saved revision through `testing`; update the
@@ -114,13 +118,16 @@ row positions, never over a conflicting change.
   revision. On a failed step, stop, report what is saved, and ask whether to
   fix forward or revert; never roll back automatically and never report a
   partial run as complete.
-- If a Draft 2020-12 validator is unavailable, return `FAIL`; do not claim a
-  log is complete without validation.
+- Never claim a log is complete when `changeset.py` did not check it; without
+  Python, keep the files with `execution.validation: NOT_RUN` and say so.
 
 ## Code examples
 
 A complete data-phase log with two operations, semantic keys, and dimension
 tuples: [references/example.data.openl-changeset.json](references/example.data.openl-changeset.json).
+A structure-phase log with a new Test table, a new table version, its
+predecessor's properties, and a column:
+[references/example.structure.openl-changeset.json](references/example.structure.openl-changeset.json).
 
 ## Anti-patterns
 
@@ -129,6 +136,8 @@ tuples: [references/example.data.openl-changeset.json](references/example.data.o
 - ❌ Logging a narrative ("added three rows") instead of complete semantic
   snapshots.
 - ❌ Fixing or re-splitting a user's log during reapplication.
+- ❌ Writing or editing the change-set JSON by hand when `python3` is
+  available, or logging a test row as a reference to a revision.
 
 ## References
 
@@ -139,4 +148,7 @@ tuples: [references/example.data.openl-changeset.json](references/example.data.o
 - [references/row-chain-normalization.md](references/row-chain-normalization.md) — reducing repeated mutations.
 - [references/phase-contract.md](references/phase-contract.md) — structure and data files.
 - [references/example.data.openl-changeset.json](references/example.data.openl-changeset.json) — non-authoritative example (schema 1.6.0).
+- [references/example.structure.openl-changeset.json](references/example.structure.openl-changeset.json) — non-authoritative example (schema 1.7.0).
 - [assets/openl-change-set.schema.json](assets/openl-change-set.schema.json) — the bundled schema.
+- `scripts/changeset.py` — writes and checks the log (`init`, `add`, `check`,
+  `finish`, `status`, `reapplied`); run it, do not read it.

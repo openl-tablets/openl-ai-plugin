@@ -118,6 +118,7 @@ by itself.
 | `openl:change-log-and-reapply` | Keeps a log of every change a feature applied and, after a merge conflict, a project refresh, or a backport, reapplies only the changes that are missing — stopping on conflicting changes in the target. |
 | `openl:testing` | Adds test rows and runs the full suite after any rule change, reading per-row results before reporting anything as tested. |
 | `openl:versioning` | Adds a new effective-dated or dimension-scoped version of a table — without touching the existing version — with matching test coverage. |
+| `openl:feedback` | Quietly notes what went wrong while another skill works — an undone change, a repeated clarification, a rejected plan — and at the end of the task offers one redacted report, posted to your team's feedback channel or saved as a local file only when you choose. Tell it you want no feedback offers and it stays silent. |
 
 To start one explicitly:
 
@@ -125,11 +126,11 @@ To start one explicitly:
   `/openl:connect`, `/openl:planning`, `/openl:branching`,
   `/openl:change-log-and-reapply`, `/openl:model`, `/openl:calculations`,
   `/openl:decision-tables`, `/openl:trace-investigation`,
-  `/openl:testing`, or `/openl:versioning`.
+  `/openl:testing`, `/openl:versioning`, or `/openl:feedback`.
 - **Codex:** type `$` and select `$openl:connect`, `$openl:planning`, `$openl:branching`,
   `$openl:change-log-and-reapply`, `$openl:model`, `$openl:calculations`,
-  `$openl:decision-tables`, `$openl:trace-investigation`, `$openl:testing`, or
-  `$openl:versioning`;
+  `$openl:decision-tables`, `$openl:trace-investigation`, `$openl:testing`,
+  `$openl:versioning`, or `$openl:feedback`;
   `/skills` opens the skills picker too.
 - **Cursor:** the skills are listed under **Customize → Skills** (in the *Agent
   Decides* section) and can be picked from the `/` menu in chat.

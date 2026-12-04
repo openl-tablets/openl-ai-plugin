@@ -3,7 +3,7 @@ name: calculations
 description: "Create, change, optimize, refactor or review OpenL Spreadsheet tables: steps, formulas, headers, output marks, nested calls, calculation levels, performance, and the response the entry point returns. Use for any Spreadsheet-table or response task, even 'add a step', 'build the premium calculation', 'move this to the parent level', 'the rater is too slow', a pasted formula or 'what does the response contain'. Not for decision tables, datatypes or test tables on their own, finding why a value is wrong, or auditing rules against a requirements document."
 compatibility: "Works through a connection to OpenL Studio (the OpenL MCP server); offline .xlsx only when the work must stay offline"
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Calculations (Spreadsheet tables)
@@ -93,3 +93,12 @@ Targets, unless the project sets its own: ≤ 100 ms normal; ≤ 1 s only for he
 ## Verification checklist
 
 Before asking for approval, walk the full checklist in [workflow.md](references/workflow.md#verification-checklist): the Non-negotiables hold; the convention check is clean; the project compiles with no new errors or warnings; tests pass and every new table or step has one; a trace shows the expected values; the response keeps every required field and does not grow; the work is on a branch and the user approved it before saving.
+
+## Session feedback
+
+When the `feedback` skill is installed, log each of its events once
+(undo or correction, an item clarified again, a rejected plan, a readback
+that differs, a repeated tool error, "done" without verification) with
+source `skill:calculations@<metadata.version>`, then keep working. As the entry
+point, end with that skill's one-line offer; under `planning`,
+planning makes it. Without that skill, log and offer nothing.

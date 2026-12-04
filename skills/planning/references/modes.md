@@ -38,10 +38,10 @@ branch support (for example a developer workspace mounted into the Studio):
 - Keep every other safeguard unchanged: one approval before writes, minimal
   edits, readback after every write, compilation, tests on the saved state,
   and nothing reported as done with failures.
-- Start the change log before the first write when the local workbook is
-  expected to be refreshed from the repository before the work is merged (a
-  change log trigger in `planning`): the refresh replaces the working state,
-  and the log is what makes reapplication possible.
+- Start the change log before the first write, as for every plan that
+  writes (`planning` → Change log): a refresh of the local workbook from
+  the repository replaces the working state, and the log is what makes
+  reapplication possible.
 
 
 ## Resume

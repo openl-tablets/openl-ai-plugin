@@ -170,6 +170,7 @@ test("every skill is packaged for every client", async () => {
       "change-log-and-reapply",
       "connect",
       "decision-tables",
+      "feedback",
       "model",
       "planning",
       "testing",

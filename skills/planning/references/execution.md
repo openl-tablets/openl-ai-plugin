@@ -39,7 +39,7 @@ steps 10–12.
   of a row being edited. A change that turns out to be unavoidable is
   recorded at once and reported in the summary as a change outside the
   requirements.
-- **Feedback** items are recorded the moment they happen
+- **Feedback** events are logged the moment they happen
   ([Feedback](#feedback)).
 - **End a turn** only at an item boundary, with nothing unsaved and no
   background work you started still running — sub-agents, background tasks,
@@ -70,8 +70,8 @@ item.
    request, the response, the compilation message, and the restored state.
    Offer concrete choices: a fix of the tool and retry; the user makes this
    one edit in OpenL Studio and the task verifies it and continues; or skip
-   the item and report the requirement as not done. Record a `tool_error`
-   or `unexpected_result` feedback item.
+   the item and report the requirement as not done. Log a `tool_error` or
+   `unexpected_result` feedback event ([Feedback](#feedback)).
 
 A **save** that times out or returns an error may still have been applied.
 Read the project status and the latest revision before anything else: a
@@ -106,13 +106,14 @@ Use the summary template in `references/reference.md`, in this order:
    those checked only or not done.
 2. One line per item.
 3. Totals of the final run, the verification result, the branch or local
-   project state, the change log location.
+   project state, the change log location and the `LOG_STATUS` line
+   `changeset.py` printed.
 4. Changes outside the requirements; deviations from the plan.
 5. Problems (unresolved findings, requirements not done, evidence not
    proven, failing user cases), then assumptions, then questions for the BA.
    An assumption that turns out to conflict with the request moves to the
    questions. Never leave one only in `plan.md`.
-6. Feedback items.
+6. The feedback offer line, when `feedback` asks for one.
 
 ## Finish: the merge offer
 
@@ -126,24 +127,17 @@ the target; on "no", leave it unmarked with the reason.
 
 ## Feedback
 
-A feedback item is anything that made the task harder than it should be.
-Record it in the `Feedback` section of `plan.md` when it happens, in
-addition to fixing it:
+Session feedback belongs to the optional skill `feedback`.
+When it is installed, its loading is a numbered context item of the plan,
+done right after approval and before the first write, so its events are
+seen as they happen (an undo or correction by the
+user, the same item clarified again, a rejected or restated plan, a
+readback that differs from the request, a repeated tool error, a manual
+step in OpenL Studio), and log each event as it describes, with source `skill:planning@<metadata.version>` or
+the skill that was running. Fixing the problem comes first; logging takes
+one command and adds nothing to `plan.md` or the summary.
 
-| Category | When |
-|---|---|
-| `tool_error` | A tool failed with an unexpected error |
-| `unexpected_result` | Readback differs from the request: another row or table changed, rows shifted, merged cells lost, a table created elsewhere or in another shape |
-| `skill_gap` | The tool did what was asked, but the request was wrong; the user corrected the agent or explained a term again; the catalog had no rule for the case; the plan had to be restated mid-task |
-| `missing_capability` | The step needed a manual action in OpenL Studio |
-| `other` | A workaround or friction not covered above |
-
-Each item: category, source (`tooling` or the skill name and version),
-what was requested, what happened, and the effect. Describe; never guess a
-root cause unless marked "hypothesis". Never include request payloads, rule
-values beyond the affected keys, client names, or credentials.
-
-After the summary, list the items and ask whether to send them to the
-OpenL team. On "yes", send each through the OpenL server's feedback channel
-when it offers one; otherwise give one ready-to-send text. Never send
-without that "yes".
+At the end of the task, that skill decides whether to add its one-line
+offer and handles the report, the post to the team's feedback channel or
+the local file. When it is not installed, or the user said not to offer feedback,
+log nothing and offer nothing. Never send feedback any other way.
