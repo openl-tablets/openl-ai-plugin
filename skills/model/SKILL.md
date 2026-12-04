@@ -3,7 +3,7 @@ name: model
 description: "Build, change or review the input model of an OpenL project: Datatype tables (fields, types, defaults, arrays, inheritance), vocabularies, and the request structure of the entry point. Build mode drafts the model from the requirements with a clarification list for the BA; change mode adds, renames, retypes or removes fields and vocabulary values after a dependency check, as a contract change that needs approval. Use for any model task, even 'add field X to the request' or 'add a new vocabulary value'. Not for the response, spreadsheet, decision or test tables, rule versioning, mapping documents, service exposure or deployment, finding why a value is wrong, or requirements audits."
 compatibility: "Works through a connection to OpenL Studio (the OpenL MCP server); offline .xlsx only when the work must stay offline"
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Model (input datatypes and vocabularies)
@@ -116,3 +116,12 @@ The patterns apply in any domain; read [references/worked-examples.md](reference
 |---|---|
 | 1 — build mode | A claims project starts from a five-line inventory. The draft gets the default names confirmed, a `BenefitType` vocabulary, a clarification list the BA answers before anything is written, an identifier per level, and the response handed to the spreadsheet skill. |
 | 2 — change mode | Renaming `Employee.occupationClass` to `riskClass`: the dependency check finds a spreadsheet step, a test data column, a UI config and the consumer's mapping. The rename is breaking, each reader is handed off, and the change stops for approval. |
+
+## Session feedback
+
+When the `feedback` skill is installed, log each of its events once
+(undo or correction, an item clarified again, a rejected plan, a readback
+that differs, a repeated tool error, "done" without verification) with
+source `skill:model@<metadata.version>`, then keep working. As the entry
+point, end with that skill's one-line offer; under `planning`,
+planning makes it. Without that skill, log and offer nothing.

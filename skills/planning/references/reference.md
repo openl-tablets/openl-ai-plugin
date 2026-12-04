@@ -31,6 +31,7 @@ Context
 ⬜ 2. <dependency impact check>
 ⬜ 3. <check for an existing branch, else create (remote) / none (local)>
 ⬜ 4. <start the change log (change-log-and-reapply): openl-change-log/<slug>/ with the schema copy and the structure/data change sets — whenever the plan writes; else "Change log: not used — <no workbook writes | user declined>">
+⬜ 4a. <load feedback — in every plan when the skill is installed; leave it out only when the user refused feedback reports>
 
 <Domain> change plan  (from <catalog skill>) — each item, or declared save group, saved after it is verified
 ⬜ 5. <domain item>
@@ -41,7 +42,7 @@ External gates
 ⏸ 8. <gate — named approver>
 
 Test (after all changes)
-⬜ 9. <add test rows for the confirmed cases: C1..Cn>
+⬜ 9. <load testing, then add test rows for the confirmed cases: C1..Cn>
 ⬜ 10. <run the full suite once on the last saved revision, after the last save; per-row detail for new/failing tables>
 
 Finish (only when the task delivers to a base branch)
@@ -107,10 +108,9 @@ Deviations from the plan: <none | what and why>.
 Problems: <none | problem — effect — decision needed, one per line>.
 Assumptions: <none | assumption, one per line>.
 Questions for the BA: <none | question, one per line>.
-Feedback: <none | category — what happened, one per line>.
 
 <plan has the Finish item:> Ready to merge this to <base branch>?
-<feedback items:> Send the feedback to the OpenL team?
+<events logged by feedback:> <its one-line feedback offer>
 ```
 
 Every requirement gets a row, also those not done or checked only. A
@@ -129,11 +129,10 @@ Requirements: <R1 proven (C1, C2), R2 proven, … | Rn not proven — why>
 Changes outside the ticket: <none | what>
 Assumptions: <none | assumption>
 Questions for the BA: <none | question>
-Feedback for the OpenL team: <none | one line per item>
 Full technical detail: plan.md and the technical summary (reply "technical view").
 
 <plan has the Finish item:> Ready to publish this change to <base branch>?
-<feedback items:> Send the feedback to the OpenL team?
+<events logged by feedback:> <its one-line feedback offer>
 ```
 
 ---
@@ -212,7 +211,6 @@ Deviations from the plan: none.
 Problems: none.
 Assumptions: none.
 Questions for the BA: none.
-Feedback: none.
 
 Ready to merge this to development?
 ```

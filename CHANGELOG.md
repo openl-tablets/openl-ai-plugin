@@ -7,8 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`openl:feedback` (skill version 0.1.0, draft): one consented report of what went
+  wrong in a session** (EPBDS-16918). Problems that make a task harder — the user undoes
+  or corrects a change, clarifies the same item again, rejects a plan, a readback
+  differs, a tool error repeats, or "done" had no verification — were lost when the
+  session ended. The skill logs each event quietly with `scripts/feedback.py` (Python 3,
+  standard library only) and, at the end of the task, offers one line only when
+  something was logged; silence or "no" means nothing is kept. On "yes" it shows the
+  redacted report (secrets, emails, ticket keys, home paths, URL queries and names from a
+  local terms file are hidden) and the user chooses: with a Slack tool, **Send** to the
+  feedback channel named in `AGENTS.md` (or one the user names), **Edit**, **Save
+  locally** or **Discard**; without one, a local file in `openl-feedback/` and the text
+  to paste. It never uses the client's own feedback or bug commands, transcripts or
+  tickets, and a standing "no feedback offers" is honored. The script's unit tests run
+  in `npm test` on macOS and Linux.
+
 ### Changed
 
+- `openl:planning` loads `feedback` as a context item of every plan and `testing` in the
+  test item, and its end-of-task offer is the feedback report, replacing the plan's own
+  feedback list. `openl:model`, `openl:calculations`, `openl:decision-tables` (skill
+  version 0.1.2) and `openl:trace-investigation` log the same events and, as the entry
+  point, end with the feedback offer.
 - **The change log is kept for every plan that writes to a workbook** (EPBDS-16918).
   A merge conflict, a local workbook refreshed from the repository, or a backport can
   replace the working state of any task, and only the log lets the agent reapply the
