@@ -94,7 +94,7 @@ If Cursor lists your projects — you're done.
 
 The plugin ships the same skills to every client: `connect` (this setup, and repairing
 it later), `planning`, `branching`, `change-log-and-reapply`, `model`, `calculations`,
-`decision-tables`, `trace-investigation`, `testing`, and `versioning`. In Cursor
+`decision-tables`, `trace-investigation`, `testing`, `versioning`, and `feedback`. In Cursor
 they are listed under **Customize → Skills** in the *Agent Decides* section — the agent
 starts the matching one by itself, or you can pick one from the `/` menu in chat. Or
 just describe the problem:

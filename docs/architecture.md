@@ -53,12 +53,13 @@ openl-ai-plugin/
 │   ├── change-log-and-reapply/SKILL.md  # /openl:change-log-and-reapply → log changes, reapply the missing ones
 │   ├── connect/SKILL.md     # /openl:connect → guided Personal Access Token setup
 │   ├── decision-tables/SKILL.md  # /openl:decision-tables → SmartRules/SmartLookup and other decision tables
+│   ├── feedback/SKILL.md    # /openl:feedback → session problems logged, one report on consent
 │   ├── model/SKILL.md       # /openl:model → input datatypes and vocabularies, reusing the project's model
 │   ├── planning/SKILL.md    # /openl:planning → one plan, one approval, tracked execution
 │   ├── testing/SKILL.md     # /openl:testing → pre-test sequence, per-row results
 │   ├── trace-investigation/SKILL.md  # /openl:trace-investigation → root-cause a rule result
 │   └── versioning/SKILL.md  # /openl:versioning → new table versions without touching old ones
-├── tests/                   # node --test suite (manifests, config, launcher)
+├── tests/                   # node --test suite (manifests, config, launcher, skill scripts)
 ├── .github/workflows/       # CI: runs the test suite
 ├── package.json             # test runner + Node engines
 ├── docs/

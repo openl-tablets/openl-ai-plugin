@@ -237,6 +237,7 @@ test("the Cursor packaging contract resolves OpenL in a clean project without pr
     "change-log-and-reapply",
     "connect",
     "decision-tables",
+    "feedback",
     "model",
     "planning",
     "testing",

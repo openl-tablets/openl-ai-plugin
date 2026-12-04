@@ -3,7 +3,7 @@ name: decision-tables
 description: "Create, change, optimize or review OpenL decision tables: SmartRules, SimpleRules, SmartLookup, SimpleLookup and Rules tables (C, HC, RET columns), external Conditions, Returns and Actions tables, their conditions, ranges, catch-all rows, gaps, overlaps and layout. Use for any decision-table or lookup task, even 'add a row for ages 70–74', 'turn this rate sheet into a lookup', 'new rates from 1 January' or a pasted rate table. Not for Spreadsheet tables, test tables or test data, finding why a value is wrong or a rule never fires, or auditing rules against a requirements document."
 compatibility: "Works through a connection to OpenL Studio (the OpenL MCP server); offline .xlsx only when the work must stay offline"
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Decision tables
@@ -107,3 +107,11 @@ The patterns apply in any domain; full examples with before and after tables are
 | 8 | A dispatcher instead of one merged table | Choosing the table type |
 | 9 | Separate tables and one routing rule, even when every block has the same conditions | Choosing the table type |
 
+## Session feedback
+
+When the `feedback` skill is installed, log each of its events once
+(undo or correction, an item clarified again, a rejected plan, a readback
+that differs, a repeated tool error, "done" without verification) with
+source `skill:decision-tables@<metadata.version>`, then keep working. As the entry
+point, end with that skill's one-line offer; under `planning`,
+planning makes it. Without that skill, log and offer nothing.
