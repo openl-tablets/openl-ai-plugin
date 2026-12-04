@@ -64,8 +64,13 @@ data.
 - **A green suite does not prove the project compiles.** Studio skips a
   test column it cannot bind — for example an expected field the tested
   method's result does not have — and still passes the row, so that check
-  silently disappears. An error in a test table blocks the task like an
+  silently disappears. An expected cell that does not parse for its type
+  (`null` in an `Integer` column) is compared as empty, so a row that
+  expects no value passes. An error in a test table blocks the task like an
   error in a rule.
+- **No value is expected with an empty cell**, never with `null`, `'null`,
+  `=null` or `_EMPTY_` — those are text or do not compile
+  ([references/reference.md](references/reference.md#blank-result-cells-are-an-assertion)).
 - **If the tooling cannot do an operation, say so** and name the manual
   OpenL Studio step.
 

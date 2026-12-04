@@ -10,7 +10,7 @@ description: >
   wrong".
 metadata:
   status: "implemented"
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # OpenL Change Planning
@@ -114,8 +114,8 @@ upstream. If its handoff exists, plan from it; do not re-estimate.
    [references/audience.md](references/audience.md) to choose the view and
    [references/reference.md](references/reference.md) for the plan template.
    In order: the requirements, context items (research, impact check, branch
-   in remote mode, change log start only when a [trigger](#change-log)
-   holds), the domain items, external gates, then the **test items last**
+   in remote mode, change log start when the plan writes to a workbook
+   ([Change log](#change-log))), the domain items, external gates, then the **test items last**
    (new test rows for the confirmed cases, one full test run) and the
    optional Finish item. Use a ⬜ checklist of concrete, verifiable items.
    Save the approved plan as `plan.md` for every task — in the change log
@@ -190,20 +190,21 @@ upstream. If its handoff exists, plan from it; do not re-estimate.
 
 ### Change log
 
-Start the change log, and load `change-log-and-reapply`, only when one of
-these holds:
+Start the change log, and load `change-log-and-reapply`, for
+every plan that writes to a workbook. A merge conflict, a local workbook
+refreshed from the repository, or a backport can replace the working state
+of any task, and only the log makes reapplying it possible. The plan names
+it as a context item before the first write: the folder
+`openl-change-log/<slug>/`, the schema copy, and the structure and data
+files the writes go to. `plan.md` is not the change log: it records what
+was planned, the JSON change sets record what was applied, and only they can
+be reapplied.
 
-- the user asks for it;
-- the task is a Reapplication, a backport, or carries a change to another
-  branch;
-- the working state is expected to be replaced before the merge: a local
-  workbook that will be refreshed from the repository, or another open
-  branch or user known to edit the same workbooks.
-
-A durable location alone is not a trigger, and a domain catalog does not
-turn the log on by default. Otherwise `plan.md` with the saved revision of
-each item is the record: state `Change log: not used — <reason>` in the
-plan.
+Leave it out only when the plan writes nothing (research, diagnosis, a
+question) or the user declines it. Then `plan.md` with the saved revision of
+each item is the record: state `Change log: not used — <no workbook writes |
+user declined: a conflict or refresh means redoing the changes by hand>` in
+the plan.
 
 ### Audience
 
@@ -266,8 +267,8 @@ Need from you: <one concrete choice — e.g. fix and retry, skip, or abort>
   change no requirement asks for without reporting it.
 - ❌ Reporting a test run made before the last save, or ending a turn with
   unsaved work or background work still running.
-- ❌ Loading `change-log-and-reapply` when no [change log trigger](#change-log)
-  holds.
+- ❌ Writing to a workbook without the [change log](#change-log) when the
+  user has not declined it, or calling `plan.md` the change log.
 
 ## References
 

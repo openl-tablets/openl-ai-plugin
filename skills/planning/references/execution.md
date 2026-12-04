@@ -106,7 +106,8 @@ Use the summary template in `references/reference.md`, in this order:
    those checked only or not done.
 2. One line per item.
 3. Totals of the final run, the verification result, the branch or local
-   project state, the change log location.
+   project state, the change log location and the `LOG_STATUS` line
+   `changeset.py` printed.
 4. Changes outside the requirements; deviations from the plan.
 5. Problems (unresolved findings, requirements not done, evidence not
    proven, failing user cases), then assumptions, then questions for the BA.

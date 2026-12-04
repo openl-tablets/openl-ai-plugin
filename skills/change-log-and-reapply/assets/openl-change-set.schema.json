@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openl-tablets.example/schemas/openl-change-set/1.6.0.schema.json",
+  "$id": "https://openl-tablets.example/schemas/openl-change-set/1.7.0.schema.json",
   "title": "OpenL Replayable Change Set",
-  "description": "A declarative, conflict-checked OpenL change log that the OpenL Plugin change-log-and-reapply skill can rediscover and reapply in a new session. Version 1.6.0 adds purpose, dependencies, per-operation status/evidence, and an execution record; 1.5.0 documents remain valid.",
+  "description": "A declarative, conflict-checked OpenL change log that the OpenL Plugin change-log-and-reapply skill can rediscover and reapply in a new session. Version 1.7.0 adds table operations (create, copy as a new version, change properties, delete) and message operations (localization keys); 1.6.0 added purpose, dependencies, per-operation status/evidence, and an execution record. 1.5.0 and 1.6.0 documents remain valid.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -19,7 +19,8 @@
     "schemaVersion": {
       "enum": [
         "1.5.0",
-        "1.6.0"
+        "1.6.0",
+        "1.7.0"
       ]
     },
     "kind": {
@@ -80,7 +81,7 @@
             "structure",
             "data"
           ],
-          "description": "Phase of this file: structure (column operations) or data (row operations). A file never mixes phases."
+          "description": "Phase of this file: structure (table and column operations) or data (row and message operations). A file never mixes phases."
         },
         "pairedFile": {
           "type": "string",
@@ -346,8 +347,7 @@
         "id",
         "order",
         "action",
-        "elementType",
-        "targets"
+        "elementType"
       ],
       "properties": {
         "id": {
@@ -364,14 +364,16 @@
             "edit",
             "remove"
           ],
-          "description": "Add creates an element, remove deletes an element, and edit replaces a row only after strict comparison with its complete before snapshot."
+          "description": "Add creates an element, remove deletes an element, and edit changes it only after strict comparison with its complete before state: a row, a table's properties, or a message."
         },
         "elementType": {
           "enum": [
             "row",
-            "column"
+            "column",
+            "table",
+            "message"
           ],
-          "description": "Identifies whether the operation applies to table rows or table columns."
+          "description": "What the operation changes: table rows, table columns, a whole table (1.7.0), or localization messages (1.7.0)."
         },
         "targets": {
           "type": "array",
@@ -431,6 +433,28 @@
         },
         "evidence": {
           "$ref": "#/$defs/evidence"
+        },
+        "table": {
+          "$ref": "#/$defs/tableState"
+        },
+        "copyOf": {
+          "$ref": "#/$defs/tableSelector",
+          "description": "Table add only: the existing table this one was copied from, for a new version of it; table.properties holds the properties that tell the versions apart."
+        },
+        "propertiesBefore": {
+          "$ref": "#/$defs/tableProperties",
+          "description": "Table edit: the complete properties before the change."
+        },
+        "propertiesAfter": {
+          "$ref": "#/$defs/tableProperties",
+          "description": "Table edit: the complete properties after the change."
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/messageRecord"
+          }
         }
       },
       "allOf": [
@@ -447,11 +471,41 @@
           },
           "then": {
             "required": [
-              "records"
+              "records",
+              "targets"
             ],
             "not": {
-              "required": [
-                "columns"
+              "anyOf": [
+                {
+                  "required": [
+                    "columns"
+                  ]
+                },
+                {
+                  "required": [
+                    "messages"
+                  ]
+                },
+                {
+                  "required": [
+                    "table"
+                  ]
+                },
+                {
+                  "required": [
+                    "copyOf"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesBefore"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesAfter"
+                  ]
+                }
               ]
             }
           }
@@ -469,11 +523,128 @@
           },
           "then": {
             "required": [
-              "columns"
+              "columns",
+              "targets"
             ],
             "not": {
-              "required": [
-                "records"
+              "anyOf": [
+                {
+                  "required": [
+                    "records"
+                  ]
+                },
+                {
+                  "required": [
+                    "messages"
+                  ]
+                },
+                {
+                  "required": [
+                    "table"
+                  ]
+                },
+                {
+                  "required": [
+                    "copyOf"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesBefore"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesAfter"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "elementType": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "targets"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "records"
+                  ]
+                },
+                {
+                  "required": [
+                    "columns"
+                  ]
+                },
+                {
+                  "required": [
+                    "messages"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "elementType": {
+                "const": "message"
+              }
+            },
+            "required": [
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "messages"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "records"
+                  ]
+                },
+                {
+                  "required": [
+                    "columns"
+                  ]
+                },
+                {
+                  "required": [
+                    "table"
+                  ]
+                },
+                {
+                  "required": [
+                    "copyOf"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesBefore"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesAfter"
+                  ]
+                }
               ]
             }
           }
@@ -492,8 +663,32 @@
           "then": {
             "properties": {
               "elementType": {
-                "const": "row"
+                "enum": [
+                  "row",
+                  "table",
+                  "message"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "edit"
               },
+              "elementType": {
+                "const": "row"
+              }
+            },
+            "required": [
+              "action",
+              "elementType"
+            ]
+          },
+          "then": {
+            "properties": {
               "records": {
                 "items": {
                   "$ref": "#/$defs/rowEditRecord"
@@ -525,6 +720,176 @@
               "records": {
                 "items": {
                   "$ref": "#/$defs/rowStateRecord"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "add"
+              },
+              "elementType": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "action",
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "table"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "propertiesBefore"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesAfter"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "remove"
+              },
+              "elementType": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "action",
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "table"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "copyOf"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesBefore"
+                  ]
+                },
+                {
+                  "required": [
+                    "propertiesAfter"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "edit"
+              },
+              "elementType": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "action",
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "propertiesBefore",
+              "propertiesAfter"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "table"
+                  ]
+                },
+                {
+                  "required": [
+                    "copyOf"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "edit"
+              },
+              "elementType": {
+                "const": "message"
+              }
+            },
+            "required": [
+              "action",
+              "elementType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "messages": {
+                "items": {
+                  "required": [
+                    "before"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "add",
+                  "remove"
+                ]
+              },
+              "elementType": {
+                "const": "message"
+              }
+            },
+            "required": [
+              "action",
+              "elementType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "messages": {
+                "items": {
+                  "not": {
+                    "required": [
+                      "before"
+                    ]
+                  }
                 }
               }
             }
@@ -635,6 +1000,17 @@
         },
         "note": {
           "type": "string"
+        },
+        "writeFallback": {
+          "type": "string",
+          "description": "How the write was made when the narrow write was refused without a change, e.g. the whole table rewritten or cells cleared one by one, and the refusal."
+        },
+        "layoutChanges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Layout-only differences the write caused or the readback showed, such as a title merge widened to the table width; never data changes."
         }
       }
     },
@@ -686,6 +1062,134 @@
               }
             }
           }
+        },
+        "validation": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ],
+          "description": "Result of checking every file against this schema and the log contract (scripts/changeset.py check). NOT_RUN when no checker could run; the files are kept and the report says so."
+        }
+      }
+    },
+    "cell": {
+      "description": "One table cell as the table read exposes it: a scalar, an array of scalars for a list cell, or null for an empty or merge-covered cell.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/semanticValue"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      ]
+    },
+    "tableState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows"
+      ],
+      "description": "A table as a person sees it in OpenL: every row top to bottom, the header row included, its merged areas and its properties. For a table add, the state the table was created with; for a table remove, its complete state before the removal.",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/cell"
+            }
+          }
+        },
+        "merges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ]
+          },
+          "description": "Merged areas as [row, column, rowspan, colspan], counted from 0 within the table. Layout only, never an identity."
+        },
+        "properties": {
+          "$ref": "#/$defs/tableProperties"
+        }
+      }
+    },
+    "tableProperties": {
+      "type": "object",
+      "description": "Table properties by name (effectiveDate, state, lob, active, ...), values as the properties section shows them.",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/semanticValue"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "messageRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle",
+        "key",
+        "value"
+      ],
+      "description": "One localization message. Add: the key is absent from the bundle. Edit: the live value equals before.",
+      "properties": {
+        "bundle": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Project file of the message bundle, e.g. i18n/message.properties or a locale overlay."
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "description": "The message text after the change, exactly as written."
+        },
+        "before": {
+          "type": "string",
+          "description": "Edit only: the message text before the change."
         }
       }
     }
@@ -695,7 +1199,10 @@
       "if": {
         "properties": {
           "schemaVersion": {
-            "const": "1.6.0"
+            "enum": [
+              "1.6.0",
+              "1.7.0"
+            ]
           }
         },
         "required": [
@@ -740,7 +1247,10 @@
             "items": {
               "properties": {
                 "elementType": {
-                  "const": "column"
+                  "enum": [
+                    "table",
+                    "column"
+                  ]
                 }
               }
             }
@@ -772,9 +1282,46 @@
             "items": {
               "properties": {
                 "elementType": {
-                  "const": "row"
+                  "enum": [
+                    "row",
+                    "message"
+                  ]
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "enum": [
+              "1.5.0",
+              "1.6.0"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "operations": {
+            "items": {
+              "properties": {
+                "elementType": {
+                  "enum": [
+                    "row",
+                    "column"
+                  ]
+                }
+              },
+              "required": [
+                "targets"
+              ]
             }
           }
         }
