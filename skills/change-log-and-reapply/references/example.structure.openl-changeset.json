@@ -1,0 +1,183 @@
+{
+  "$schema": "../assets/openl-change-set.schema.json",
+  "schemaVersion": "1.7.0",
+  "kind": "OpenLChangeSet",
+  "metadata": {
+    "changeSetId": "example-review-days-structure",
+    "title": "Example: review-period fields (structure phase)",
+    "createdAt": "2026-09-01T00:00:00+02:00",
+    "ticket": "EXAMPLE-1",
+    "phase": "structure",
+    "pairedFile": "example-review-days.data.openl-changeset.json"
+  },
+  "project": {
+    "name": "Sample Rules",
+    "repository": "local",
+    "path": "sample-rules"
+  },
+  "operations": [
+    {
+      "id": "create-review-days-test-table",
+      "order": 1,
+      "action": "add",
+      "elementType": "table",
+      "targets": [
+        {
+          "workbook": "rules/Tests.xlsx",
+          "module": "Tests",
+          "sheetName": "Review Tests",
+          "tableName": "ReviewDaysTest",
+          "tableKind": "Test"
+        }
+      ],
+      "table": {
+        "rows": [
+          [
+            "Test ReviewDays ReviewDaysTest",
+            null,
+            null
+          ],
+          [
+            "_id_",
+            "tier",
+            "_res_"
+          ],
+          [
+            "Case",
+            "Tier",
+            "Review days"
+          ]
+        ],
+        "merges": [
+          [
+            0,
+            0,
+            1,
+            3
+          ]
+        ]
+      },
+      "purpose": "Give the review-days rule a Test table, so its cases have a place to go.",
+      "status": "verified",
+      "evidence": {
+        "readback": "PASS",
+        "compile": "PASS"
+      }
+    },
+    {
+      "id": "new-2027-version-of-review-days",
+      "order": 2,
+      "action": "add",
+      "elementType": "table",
+      "targets": [
+        {
+          "workbook": "rules/Rules.xlsx",
+          "module": "Rules",
+          "sheetName": "Review",
+          "tableName": "ReviewDays",
+          "tableKind": "Rules"
+        }
+      ],
+      "copyOf": {
+        "workbook": "rules/Rules.xlsx",
+        "module": "Rules",
+        "sheetName": "Review",
+        "tableName": "ReviewDays",
+        "tableKind": "Rules"
+      },
+      "table": {
+        "rows": [
+          [
+            "Rules Integer ReviewDays(String tier)",
+            null
+          ],
+          [
+            "C1",
+            "RET1"
+          ],
+          [
+            "Tier",
+            "Review days"
+          ],
+          [
+            "Pro",
+            20
+          ]
+        ],
+        "properties": {
+          "effectiveDate": "01/01/2027"
+        }
+      },
+      "purpose": "Start a 2027 version of the review-days rule; the current version stays for older dates.",
+      "status": "verified",
+      "evidence": {
+        "readback": "PASS",
+        "compile": "PASS"
+      }
+    },
+    {
+      "id": "close-current-review-days",
+      "order": 3,
+      "action": "edit",
+      "elementType": "table",
+      "dependsOn": [
+        "new-2027-version-of-review-days"
+      ],
+      "targets": [
+        {
+          "workbook": "rules/Rules.xlsx",
+          "module": "Rules",
+          "sheetName": "Review",
+          "tableName": "ReviewDays",
+          "tableKind": "Rules"
+        }
+      ],
+      "propertiesBefore": {
+        "effectiveDate": "01/01/2020"
+      },
+      "propertiesAfter": {
+        "effectiveDate": "01/01/2020",
+        "expirationDate": "12/31/2026"
+      },
+      "purpose": "End the current version on the day before the 2027 version starts.",
+      "status": "verified",
+      "evidence": {
+        "readback": "PASS",
+        "compile": "PASS"
+      }
+    },
+    {
+      "id": "add-review-days-result-column",
+      "order": 4,
+      "action": "add",
+      "elementType": "column",
+      "dependsOn": [
+        "create-review-days-test-table"
+      ],
+      "targets": [
+        {
+          "workbook": "rules/Tests.xlsx",
+          "module": "Tests",
+          "sheetName": "Review Tests",
+          "tableName": "ReviewDaysTest",
+          "tableKind": "Test"
+        }
+      ],
+      "columns": [
+        {
+          "expr": "_res_.reviewDays",
+          "label": "Review days"
+        }
+      ],
+      "purpose": "Assert the review days directly in the Test table.",
+      "status": "verified",
+      "evidence": {
+        "readback": "PASS",
+        "compile": "PASS",
+        "layoutChanges": [
+          "Title merge widened from 3 to 4 columns with the new column; no data changed."
+        ]
+      }
+    }
+  ]
+}

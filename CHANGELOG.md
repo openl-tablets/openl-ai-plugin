@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The change log is kept for every plan that writes to a workbook** (EPBDS-16918).
+  A merge conflict, a local workbook refreshed from the repository, or a backport can
+  replace the working state of any task, and only the log lets the agent reapply the
+  changes instead of redoing them by hand. `openl:planning` (skill version 0.6.0) names
+  the change log as a plan item before the first write and leaves it out only when the
+  plan writes nothing or the user declines; `plan.md` records what was planned and is no
+  longer treated as the log. The closing summary carries the `LOG_STATUS` line.
+- **`openl:change-log-and-reapply` (skill version 0.2.0) writes and checks the log with
+  a bundled script.** Agents wrote the change-set JSON by hand and often produced
+  documents that failed the schema or could not be reapplied. `scripts/changeset.py`
+  (Python 3, standard library only, no network) now owns the file format: `init`, `add`,
+  `check`, `finish`, `status` and `reapplied`. Every operation is checked against the
+  schema and the log contract before it is written, row and message chains are reduced,
+  and a log is marked complete only when the check passes. Without Python the files are
+  kept with validation `NOT_RUN`. Change set schema 1.7.0 adds table operations (create,
+  copy as a new version, change properties, delete) and message operations, and an
+  `execution.validation` record; 1.5.0 and 1.6.0 logs stay valid. Reapply runs `check`
+  and `status` first, treats a folder without change sets as `INVALID_CHANGE_SET` instead
+  of rebuilding it from another branch, and records refused narrow writes and
+  layout-only changes. The script's unit tests run in `npm test` on macOS and Linux.
+- `openl:testing` — no value is expected only with an empty `_res_` cell. `null`,
+  `'null`, `=null` and `_EMPTY_` are compared as text or fail to compile, and a cell that
+  does not compile is compared as empty, so the row passes without a real check. Test
+  tables must compile before a green run is trusted, and a column of only empty expected
+  cells is written together with its headers.
+
 ## [0.9.0] - 2026-11-27
 
 ### Added

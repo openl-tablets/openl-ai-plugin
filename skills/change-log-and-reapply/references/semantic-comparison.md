@@ -36,6 +36,20 @@ For an add, an exact expression match is a conflict. A normalized label match wi
 
 For a remove, require exactly one column to match both label and expression. If the expression matches under a different normalized label, report drift. A label-only match with a different expression neither identifies nor blocks the requested column; when no exact pair exists, the requested column is absent. Multiple exact pairs or an uninterpretable header are ambiguous and therefore conflict.
 
+## Tables
+
+A table is found by workbook, sheet and table name; a version also by the
+properties logged for it (`effectiveDate`, state, and the like). Compare its
+header rows cell by cell with the value rules above, trimming only
+surrounding whitespace. Merged areas are layout: a different merge is
+reported as a layout difference, never as a conflict or a match. Compare
+properties as an unordered mapping of exact names to values.
+
+## Messages
+
+A message is found by bundle file and exact key. Compare its text exactly,
+whitespace included.
+
 ## Dimension tuples
 
 Dimension comparison must reproduce the logging normalization in `dimension-normalization.md`:

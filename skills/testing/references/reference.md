@@ -153,6 +153,24 @@ item, no error raised. Treat a blank cell exactly like any other
 expected value when comparing actual output; do not skip validating a
 column just because its expected value is empty.
 
+An empty cell is also the **only** way to expect no value (`null`), for a
+text, number, date, datatype field or list alike:
+
+| Cell | Text field | Number field |
+|---|---|---|
+| empty | expects no value | expects no value |
+| `null`, `'null`, `=null`, `_EMPTY_` | expects that literal text; fails against no value | compile error; the cell is then compared as empty and the row passes without a real check |
+
+A `=` in a `_res_` cell does not make an expression there, and a leading
+apostrophe is written into the value. After writing expected values,
+check the test tables have no compile errors before trusting a green run.
+
+**Writing empty expected cells.** A write whose cells are all empty — an
+`_res_` column of only "no value" rows — can be refused as "a row or column
+cannot be entirely empty" even though the header keeps the column. Write
+the whole column with its header cells, or clear the cells one by one; read
+the table back and confirm the headers are unchanged.
+
 ## Bulk Input Reference: `>DataTableName`
 
 An input column's data-row value can be `>SomeDataTable` instead of an

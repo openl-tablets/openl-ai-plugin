@@ -1,6 +1,6 @@
 # Structure and Data Artifact Contract
 
-> Contract-Version: 1.2
+> Contract-Version: 1.3
 
 This contract defines the boundary between logging and reapplication. The logging procedure is in `log-contract.md`; the reapplication procedure is in `reapply-contract.md`.
 
@@ -8,10 +8,11 @@ This contract defines the boundary between logging and reapplication. The loggin
 
 Portable OpenL replay has two ordered phases:
 
-1. **Structure** — operations whose `elementType` is `column`.
-2. **Data** — operations whose `elementType` is `row`.
+1. **Structure** — operations whose `elementType` is `table` or `column`;
+   a table comes before the columns that go into it.
+2. **Data** — operations whose `elementType` is `row` or `message`.
 
-Never mix row and column operations in one change-set file. Use these suffixes:
+Never mix structure and data operations in one change-set file. Use these suffixes:
 
 - `<base>.structure.openl-changeset.json`
 - `<base>.data.openl-changeset.json`
