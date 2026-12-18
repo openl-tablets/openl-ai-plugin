@@ -118,7 +118,7 @@ by itself.
 | `openl:change-log-and-reapply` | Keeps a log of every change a feature applied and, after a merge conflict, a project refresh, or a backport, reapplies only the changes that are missing — stopping on conflicting changes in the target. |
 | `openl:testing` | Adds test rows and runs the full suite after any rule change, reading per-row results before reporting anything as tested. |
 | `openl:versioning` | Adds a new effective-dated or dimension-scoped version of a table — without touching the existing version — with matching test coverage. |
-| `openl:feedback` | Quietly notes what went wrong while another skill works — an undone change, a repeated clarification, a rejected plan — and at the end of the task offers one redacted report, posted to your team's feedback channel or saved as a local file only when you choose. Tell it you want no feedback offers and it stays silent. |
+| `openl:feedback` | Quietly notes what went wrong while another skill works — an undone change, a repeated clarification, a rejected plan — and at the end of the task offers one redacted report, posted to your team's feedback channel or saved as a local file only when you choose. Tell it you want no feedback offers and it stays silent. See [Session feedback](#session-feedback). |
 
 To start one explicitly:
 
@@ -147,6 +147,63 @@ desktop/Cowork.
 > that user-owned copy, and leaving it in place gives Claude two competing trace
 > workflows; the old one targets trace tools that the plugin's pinned server does not
 > expose.
+
+## Session feedback
+
+The `openl:feedback` skill collects what went wrong while the other skills
+worked, so the skills can be improved. It sends nothing on its own.
+
+**What is noted.** While a skill works, the assistant quietly notes:
+
+- you undo or correct a change it made;
+- you clarify the same item a second time;
+- you reject a plan, or the plan is restated after approval;
+- a table read back after a write differs from what was asked;
+- the same tool error repeats;
+- it reported "done" without a successful check (readback, compile, tests);
+- a step needed a manual action in OpenL Studio.
+
+It shows no message while it works, and it never notes cell values, request
+payloads or credentials.
+
+**One offer, at the end.** Only if something was noted, the last message of
+the task has one line offering a feedback report. If you ignore it or say no,
+nothing is kept and you are not asked again in that task.
+
+**You see the report before it goes anywhere.** On "yes" the assistant shows
+the full report — a table of the problems with what was requested and what
+happened, and token usage in Claude Code and Codex — and you choose:
+
+| Your session | Choices | Where the report goes |
+|---|---|---|
+| Has a Slack connection | **Send**, **Edit**, **Save locally**, **Discard** | **Send** posts it under your name to your team's feedback channel: a short tagged message (`[OpenL skills feedback]`) and the details in its thread |
+| Has no Slack connection | **Save**, **Edit**, **Discard** | A file `openl-feedback/<timestamp>-<id>.md` in your working folder, readable only by you and never overwritten, plus the text to paste into your feedback channel |
+| Has neither Slack nor a working folder | — | The report is shown in the chat for you to copy |
+
+**The feedback channel** is the Slack channel named on a `Feedback channel:`
+line in the project's or workspace's `AGENTS.md`, for example
+`Feedback channel: #openl-feedback`. Without that line the assistant asks you
+for the channel when you choose **Send**; it never picks one itself.
+
+If the working folder is a git repository, `openl-feedback/` is added to its
+`.gitignore` and you are told.
+
+**Redaction.** Before the report is shown, saved or posted, secrets and access
+tokens, email addresses, ticket keys, home folder paths and URL query strings
+are replaced with placeholders such as `[SECRET:github]`, `[EMAIL]`,
+`[TICKET]`. Client and project names are replaced with `[CLIENT]` when they
+are listed in `~/.config/openl-skills/feedback-terms.txt` (one name per line).
+Read the report before you send it: automatic redaction cannot catch
+everything.
+
+**Nothing else is sent.** The skill never uses your client's own feedback or
+bug-report commands, never attaches the session transcript, and never creates
+Jira or GitHub tickets.
+
+**Turning it off.** Tell the assistant you don't want feedback offers (or put
+that in your instructions), and it stays silent. The other skills work the
+same either way. The skill needs `python3`; without it the assistant builds
+the same report by hand.
 
 ## If something doesn't work
 

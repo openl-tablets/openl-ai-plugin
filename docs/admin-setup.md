@@ -338,6 +338,38 @@ entry under `mcpServers` — the analyst-facing walkthrough is
   also contacts the npm registry on the first Claude Code plugin launch and whenever
   the default desktop/Cowork configuration checks for an updated package.
 
+## Session feedback
+
+The `feedback` skill lets analysts send a report of what went wrong in a
+session to their team's feedback channel, or save it as a local file. What
+the user sees is described in the README, section
+[Session feedback](../README.md#session-feedback).
+
+- **The channel.** Put a `Feedback channel: #<channel>` line in the
+  `AGENTS.md` of the OpenL projects or of the workspace your analysts use.
+  Without it the assistant asks the user for a channel at **Send**.
+- **Consent.** Nothing is posted or saved without the user's choice on the
+  exact text shown. A post uses the user's own Slack connection in their
+  client; the plugin has no Slack credentials of its own.
+- **What leaves the machine.** Only the report the user chose to send: the
+  problems noted (skill name and version, category, the item such as a table
+  or plan step, what was requested and what happened) and token usage. No
+  cell values, request payloads, transcripts or credentials. Nothing goes to
+  the AI vendor, Jira or GitHub.
+- **Client and project names.** To have them redacted, give users a file
+  `~/.config/openl-skills/feedback-terms.txt` with one name per line (`#`
+  starts a comment), or set `OPENL_FEEDBACK_TERMS` to the path of a shared
+  file in the same format. Secrets, emails, ticket keys, home paths and URL
+  queries are redacted without configuration.
+- **Requirements.** `python3` (standard library only) for the bundled script.
+  Without it the assistant builds the report by hand, with the same consent
+  steps. The script keeps its session log in the system temp folder and
+  deletes it after Send, Save or Discard.
+- **The client's own feedback.** Claude Code and Codex have their own feedback
+  and bug-report features that send data to their vendor. The skill never
+  uses them; whether users may use them is a client setting you manage
+  separately.
+
 ## What to tell your analysts
 
 A rollout note can be as short as:

@@ -238,6 +238,29 @@ Then start a new Claude session, or run `/reload-plugins` in Claude Code. Keep t
 plugin-managed `/openl:trace-investigation` skill; do not delete files from the plugin
 cache.
 
+## The feedback report is not offered, posted or saved
+
+The `feedback` skill offers a report only at the end of a task, and only if it
+noted a problem (see [Session feedback](../README.md#session-feedback)).
+
+- **No offer at all.** Nothing was noted in that task, or you told the
+  assistant earlier not to offer feedback reports.
+- **The offer says "Save" instead of posting.** The session has no Slack
+  connection. Save the report and paste the text the assistant gives you into
+  your feedback channel, or connect Slack in your client and try in the next
+  task.
+- **"Send" asks for a channel.** The project's `AGENTS.md` has no
+  `Feedback channel:` line. Name the channel, or ask your administrator to add
+  the line.
+- **"Send" failed.** You may have no access to the channel, or the Slack
+  connection reported an error. The assistant offers to save the report
+  instead; it never tries another way to send it.
+- **No file was written.** The session had no working folder that outlives it
+  (for example a temporary output folder). Copy the report from the chat.
+- **A name you consider confidential is in the report.** Choose **Edit** and
+  remove it before you send or save, and ask your administrator to add it to
+  the redaction terms file.
+
 ## What to send your administrator
 
 Include:
