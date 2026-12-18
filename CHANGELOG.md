@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to paste. It never uses the client's own feedback or bug commands, transcripts or
   tickets, and a standing "no feedback offers" is honored. The script's unit tests run
   in `npm test` on macOS and Linux.
+- **Session feedback is documented** (EPBDS-17488): the README's "Session feedback"
+  section explains what is noted, the one offer, the choices and where each puts the
+  report, the feedback channel line in `AGENTS.md`, redaction and how to turn it off;
+  `docs/admin-setup.md` covers the channel, consent, what leaves the machine, the
+  redaction terms file and `python3`; `docs/troubleshooting.md` covers a report that is
+  not offered, posted or saved.
 
 ### Changed
 
